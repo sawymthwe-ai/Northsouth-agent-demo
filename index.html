@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NorthSouth Coffee — AI Agent Workflow Demo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --espresso:   #1a0f07;
+    --roast:      #2d1810;
+    --mahogany:   #5c2d1a;
+    --copper:     #c4622d;
+    --crema:      #e8c99a;
+    --milk:       #f5ede0;
+    --white:      #fdfaf6;
+    --steam:      #b0a090;
+    --text:       #1a0f07;
+    --muted:      #7a6655;
+
+    --researcher: #2563eb;
+    --designer:   #7c3aed;
+    --maker:      #059669;
+    --marketer:   #dc2626;
+    --manager:    #d97706;
+
+    --gap: 1.5rem;
+    --r: 12px;
+    --shadow: 0 4px 24px rgba(26,15,7,.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--white);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ──────────────────────────────────── */
+  header {
+    background: var(--espresso);
+    color: var(--crema);
+    padding: 2rem 2.5rem 1.8rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    right: -80px; top: -80px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(196,98,45,.35) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--copper);
+    margin-bottom: .35rem;
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--milk);
+    margin-bottom: .6rem;
+  }
+  header h1 em {
+    font-style: italic;
+    color: var(--crema);
+  }
+  .header-meta {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .badge {
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    padding: .28rem .75rem;
+    border-radius: 100px;
+    background: rgba(196,98,45,.25);
+    color: var(--crema);
+    border: 1px solid rgba(196,98,45,.4);
+  }
+  .badge.red { background: rgba(220,38,38,.2); border-color: rgba(220,38,38,.4); color: #fca5a5; }
+
+  /* ── LAYOUT ──────────────────────────────────── */
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── PROBLEM BRIEF ───────────────────────────── */
+  .brief-card {
+    background: var(--roast);
+    color: var(--milk);
+    border-radius: var(--r);
+    padding: 1.6rem 2rem;
+    margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.2rem;
+  }
+  @media(max-width:680px){ .brief-card { grid-template-columns: 1fr; } }
+  .brief-stat { text-align: center; }
+  .brief-stat .num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.6rem;
+    color: var(--copper);
+    line-height: 1;
+  }
+  .brief-stat .label {
+    font-size: .78rem;
+    color: var(--steam);
+    margin-top: .3rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+  .brief-divider { width: 1px; background: rgba(255,255,255,.1); }
+  @media(max-width:680px){ .brief-divider { display:none; } }
+
+  /* ── SECTION TITLE ───────────────────────────── */
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 1.2rem;
+    color: var(--espresso);
+  }
+  .section-title span {
+    color: var(--copper);
+    font-style: italic;
+  }
+
+  /* ── AGENT CARDS ROW ─────────────────────────── */
+  .agents-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: .8rem;
+    margin-bottom: 2.4rem;
+  }
+  @media(max-width:860px){ .agents-row { grid-template-columns: repeat(3,1fr); } }
+  @media(max-width:540px){ .agents-row { grid-template-columns: repeat(2,1fr); } }
+
+  .agent-card {
+    background: var(--white);
+    border: 2px solid #ede5d8;
+    border-radius: var(--r);
+    padding: 1.1rem 1rem 1rem;
+    cursor: pointer;
+    transition: border-color .2s, box-shadow .2s, transform .15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .agent-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .agent-card.active { border-color: var(--agent-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--agent-color) 18%, transparent); }
+  .agent-card.active::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--agent-color);
+  }
+  .agent-icon {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--agent-color) 12%, white);
+    border: 2px solid color-mix(in srgb, var(--agent-color) 30%, white);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    margin-bottom: .6rem;
+  }
+  .agent-name { font-weight: 700; font-size: .85rem; color: var(--espresso); margin-bottom: .15rem; }
+  .agent-role { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .agent-status {
+    display: inline-flex; align-items: center; gap: .3rem;
+    font-size: .68rem; font-weight: 600; margin-top: .5rem;
+    color: var(--muted);
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #d1d5db;
+    transition: background .3s;
+  }
+  .status-dot.running { background: var(--agent-color); animation: pulse 1.2s infinite; }
+  .status-dot.done { background: #10b981; }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: .4; }
+  }
+
+  /* ── RUN BUTTON ──────────────────────────────── */
+  .run-bar {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .run-btn {
+    background: var(--copper);
+    color: white;
+    border: none;
+    padding: .75rem 2rem;
+    border-radius: 100px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: .9rem;
+    cursor: pointer;
+    transition: background .2s, transform .15s;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .run-btn:hover { background: var(--mahogany); transform: translateY(-1px); }
+  .run-btn:disabled { background: var(--steam); cursor: not-allowed; transform: none; }
+  .reset-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid #d4c5b0;
+    padding: .72rem 1.4rem;
+    border-radius: 100px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: .88rem;
+    cursor: pointer;
+    transition: border-color .2s, color .2s;
+  }
+  .reset-btn:hover { border-color: var(--copper); color: var(--copper); }
+  .progress-text { font-size: .85rem; color: var(--muted); font-style: italic; }
+
+  /* ── PIPELINE DISPLAY ────────────────────────── */
+  .pipeline {
+    display: flex; align-items: center; gap: .5rem;
+    margin-bottom: 2.4rem;
+    flex-wrap: wrap;
+  }
+  .pipe-node {
+    display: flex; align-items: center; gap: .4rem;
+    padding: .45rem .9rem;
+    border-radius: 100px;
+    font-size: .78rem; font-weight: 600;
+    background: #f0e8dc;
+    color: var(--muted);
+    border: 1.5px solid #e0d4c0;
+    transition: background .3s, color .3s, border-color .3s;
+  }
+  .pipe-node.active { background: color-mix(in srgb, var(--agent-color) 10%, white); color: var(--agent-color); border-color: var(--agent-color); }
+  .pipe-node.done { background: #ecfdf5; color: #059669; border-color: #6ee7b7; }
+  .pipe-arrow { color: #c4ae96; font-size: .85rem; }
+  .manager-wrap { display: flex; align-items: center; gap: .5rem; }
+  .pipe-label { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+  /* ── OUTPUT PANEL ────────────────────────────── */
+  .output-panel {
+    background: var(--white);
+    border: 1.5px solid #ede5d8;
+    border-radius: var(--r);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .output-tabs {
+    display: flex;
+    border-bottom: 1.5px solid #ede5d8;
+    overflow-x: auto;
+    background: var(--milk);
+  }
+  .tab-btn {
+    padding: .75rem 1.2rem;
+    border: none; background: transparent;
+    font-family: 'Inter', sans-serif;
+    font-size: .82rem; font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+    display: flex; align-items: center; gap: .4rem;
+  }
+  .tab-btn:hover { color: var(--espresso); }
+  .tab-btn.active { color: var(--espresso); border-bottom-color: var(--copper); font-weight: 600; }
+  .tab-btn .tab-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #d1d5db;
+  }
+  .tab-btn.tab-done .tab-dot { background: #10b981; }
+
+  .output-body {
+    min-height: 420px;
+    max-height: 600px;
+    overflow-y: auto;
+    padding: 1.8rem 2rem;
+  }
+  .output-placeholder {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 320px;
+    color: var(--muted);
+    text-align: center;
+    gap: .8rem;
+  }
+  .output-placeholder .icon { font-size: 2.5rem; opacity: .4; }
+  .output-placeholder p { font-size: .9rem; max-width: 300px; line-height: 1.6; }
+
+  /* ── AGENT OUTPUT CONTENT ────────────────────── */
+  .agent-output { display: none; }
+  .agent-output.visible { display: block; }
+
+  .agent-header-strip {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1.4rem;
+    padding-bottom: 1rem;
+    border-bottom: 1.5px solid #ede5d8;
+  }
+  .agent-avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    background: color-mix(in srgb, var(--agent-color) 12%, white);
+    border: 2px solid color-mix(in srgb, var(--agent-color) 35%, white);
+  }
+  .agent-header-info h3 {
+    font-weight: 700; font-size: 1rem; color: var(--espresso);
+    margin-bottom: .15rem;
+  }
+  .agent-header-info p { font-size: .8rem; color: var(--muted); }
+
+  .thinking-block {
+    background: var(--milk);
+    border-left: 3px solid var(--crema);
+    border-radius: 0 8px 8px 0;
+    padding: .9rem 1.1rem;
+    margin-bottom: 1.2rem;
+    font-size: .82rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.7;
+  }
+  .thinking-label {
+    font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--steam); margin-bottom: .5rem;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .output-section { margin-bottom: 1.6rem; }
+  .output-section h4 {
+    font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--copper); margin-bottom: .7rem;
+  }
+  .output-section p { font-size: .9rem; line-height: 1.7; color: var(--text); margin-bottom: .6rem; }
+  .output-section ul { padding-left: 1.2rem; }
+  .output-section ul li { font-size: .88rem; line-height: 1.65; margin-bottom: .35rem; color: var(--text); }
+
+  .finding-card {
+    background: var(--milk);
+    border-radius: 8px;
+    padding: .85rem 1rem;
+    margin-bottom: .6rem;
+    border-left: 3px solid var(--copper);
+  }
+  .finding-card.critical { border-left-color: #dc2626; background: #fff5f5; }
+  .finding-card.positive { border-left-color: #059669; background: #f0fdf4; }
+  .finding-card .f-label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: .3rem; }
+  .finding-card .f-label.critical { color: #dc2626; }
+  .finding-card .f-label.positive { color: #059669; }
+  .finding-card .f-label.warning { color: #d97706; }
+  .finding-card p { font-size: .86rem; line-height: 1.6; margin: 0; }
+
+  .metrics-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem;
+    margin-bottom: .8rem;
+  }
+  @media(max-width:560px){ .metrics-grid { grid-template-columns: 1fr 1fr; } }
+  .metric-box {
+    background: var(--milk);
+    border-radius: 8px; padding: .9rem 1rem; text-align: center;
+  }
+  .metric-box .m-num {
+    font-family: 'DM Serif Display', serif; font-size: 1.8rem;
+    color: var(--espresso); line-height: 1;
+  }
+  .metric-box .m-num.bad { color: #dc2626; }
+  .metric-box .m-num.good { color: #059669; }
+  .metric-box .m-label { font-size: .72rem; color: var(--muted); margin-top: .25rem; text-transform: uppercase; letter-spacing: .05em; }
+
+  .wireframe-box {
+    background: #f8f5f0;
+    border: 1.5px dashed #c4ae96;
+    border-radius: 8px;
+    padding: 1.2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem;
+    line-height: 1.9;
+    color: var(--muted);
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .code-block {
+    background: var(--espresso);
+    color: var(--crema);
+    border-radius: 8px;
+    padding: 1.1rem 1.2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem;
+    line-height: 1.8;
+    overflow-x: auto;
+    margin-bottom: .8rem;
+  }
+  .code-block .code-kw { color: #7dd3fc; }
+  .code-block .code-str { color: #86efac; }
+  .code-block .code-comment { color: #6b7280; font-style: italic; }
+
+  .campaign-card {
+    border: 1.5px solid #ede5d8;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: .8rem;
+  }
+  .campaign-header {
+    background: var(--roast);
+    color: var(--crema);
+    padding: .65rem 1rem;
+    font-size: .82rem; font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .campaign-body { padding: .9rem 1rem; }
+  .campaign-body p { font-size: .86rem; line-height: 1.65; margin-bottom: .5rem; color: var(--text); }
+  .campaign-body .cta { font-weight: 700; color: var(--copper); font-size: .84rem; }
+
+  .tag { display: inline-block; padding: .2rem .6rem; border-radius: 100px; font-size: .7rem; font-weight: 600; margin-right: .3rem; margin-bottom: .3rem; }
+  .tag.copper { background: #fff0e6; color: var(--copper); border: 1px solid #fcd9bc; }
+  .tag.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+  .tag.green { background: #f0fdf4; color: #059669; border: 1px solid #a7f3d0; }
+  .tag.red { background: #fff5f5; color: #dc2626; border: 1px solid #fecaca; }
+
+  .handoff-box {
+    background: linear-gradient(135deg, #1a0f07 0%, #2d1810 100%);
+    color: var(--crema);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    font-size: .83rem;
+    line-height: 1.7;
+    margin-top: 1.4rem;
+  }
+  .handoff-box strong { color: var(--copper); }
+  .handoff-label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--steam); margin-bottom: .4rem; }
+
+  /* ── SYNTHESIS ───────────────────────────────── */
+  .synthesis-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+  @media(max-width:560px){ .synthesis-grid { grid-template-columns: 1fr; } }
+  .syn-card {
+    background: var(--milk);
+    border-radius: 8px; padding: 1rem;
+    border-top: 3px solid var(--agent-color);
+  }
+  .syn-card h5 { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .5rem; }
+  .syn-card p { font-size: .84rem; line-height: 1.65; }
+
+  .loading-dots { display: inline-flex; gap: 4px; align-items: center; }
+  .loading-dots span {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--agent-color);
+    animation: bounce 1.1s infinite;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: .18s; }
+  .loading-dots span:nth-child(3) { animation-delay: .36s; }
+  @keyframes bounce { 0%,60%,100%{ transform: translateY(0); } 30%{ transform: translateY(-5px); } }
+
+  .scroll-hint { text-align: center; padding: .6rem; font-size: .75rem; color: var(--steam); border-top: 1px solid #ede5d8; }
+
+  /* ── SCROLLBAR ───────────────────────────────── */
+  .output-body::-webkit-scrollbar { width: 5px; }
+  .output-body::-webkit-scrollbar-track { background: var(--milk); }
+  .output-body::-webkit-scrollbar-thumb { background: var(--crema); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">NorthSouth Coffee &mdash; AI Innovation Team</div>
+    <h1>Diagnosing the <em>Loyalty Drop</em></h1>
+    <div class="header-meta">
+      <span class="badge">5-Agent Workflow</span>
+      <span class="badge">Live Demo</span>
+      <span class="badge red">40% Engagement Drop</span>
+      <span class="badge">120 Locations</span>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- Brief -->
+  <div class="brief-card">
+    <div class="brief-stat">
+      <div class="num">40%</div>
+      <div class="label">Loyalty Engagement Drop (6 months)</div>
+    </div>
+    <div class="brief-divider"></div>
+    <div class="brief-stat">
+      <div class="num">120</div>
+      <div class="label">Locations Affected</div>
+    </div>
+    <div class="brief-divider"></div>
+    <div class="brief-stat">
+      <div class="num">1</div>
+      <div class="label">Visit — Then They Vanish</div>
+    </div>
+  </div>
+
+  <!-- Agent Cards -->
+  <div class="section-title">The <span>Five Innovators</span> — Your AI Team</div>
+  <div class="agents-row" id="agentsRow">
+    <div class="agent-card" id="card-0" style="--agent-color: var(--manager);" onclick="selectTab(4)">
+      <div class="agent-icon">🎯</div>
+      <div class="agent-name">Morgan Clarke</div>
+      <div class="agent-role">Manager</div>
+      <div class="agent-status">
+        <div class="status-dot" id="dot-4"></div>
+        <span id="status-4">Idle</span>
+      </div>
+    </div>
+    <div class="agent-card" id="card-1" style="--agent-color: var(--researcher);" onclick="selectTab(0)">
+      <div class="agent-icon">🔬</div>
+      <div class="agent-name">Saoirse Duffy</div>
+      <div class="agent-role">Researcher</div>
+      <div class="agent-status">
+        <div class="status-dot" id="dot-0"></div>
+        <span id="status-0">Idle</span>
+      </div>
+    </div>
+    <div class="agent-card" id="card-2" style="--agent-color: var(--designer);" onclick="selectTab(1)">
+      <div class="agent-icon">✏️</div>
+      <div class="agent-name">Liam Brennan</div>
+      <div class="agent-role">Designer</div>
+      <div class="agent-status">
+        <div class="status-dot" id="dot-1"></div>
+        <span id="status-1">Idle</span>
+      </div>
+    </div>
+    <div class="agent-card" id="card-3" style="--agent-color: var(--maker);" onclick="selectTab(2)">
+      <div class="agent-icon">⚙️</div>
+      <div class="agent-name">Aoife Kelly</div>
+      <div class="agent-role">Maker</div>
+      <div class="agent-status">
+        <div class="status-dot" id="dot-2"></div>
+        <span id="status-2">Idle</span>
+      </div>
+    </div>
+    <div class="agent-card" id="card-4" style="--agent-color: var(--marketer);" onclick="selectTab(3)">
+      <div class="agent-icon">📣</div>
+      <div class="agent-name">Ciarán Walsh</div>
+      <div class="agent-role">Marketer</div>
+      <div class="agent-status">
+        <div class="status-dot" id="dot-3"></div>
+        <span id="status-3">Idle</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pipeline -->
+  <div class="pipeline" id="pipeline">
+    <span class="pipe-label">Flow:</span>
+    <div class="pipe-node" id="pipe-mgr" style="--agent-color: var(--manager)">🎯 Morgan (brief)</div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-node" id="pipe-res" style="--agent-color: var(--researcher)">🔬 Saoirse</div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-node" id="pipe-des" style="--agent-color: var(--designer)">✏️ Liam</div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-node" id="pipe-mak" style="--agent-color: var(--maker)">⚙️ Aoife</div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-node" id="pipe-mkt" style="--agent-color: var(--marketer)">📣 Ciarán</div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-node" id="pipe-syn" style="--agent-color: var(--manager)">🎯 Morgan (synthesis)</div>
+  </div>
+
+  <!-- Run Controls -->
+  <div class="run-bar">
+    <button class="run-btn" id="runBtn" onclick="runWorkflow()">
+      <span>▶</span> Run 5-Agent Workflow
+    </button>
+    <button class="reset-btn" onclick="resetWorkflow()">↺ Reset</button>
+    <span class="progress-text" id="progressText"></span>
+  </div>
+
+  <!-- Output Panel -->
+  <div class="section-title">Agent <span>Outputs</span></div>
+  <div class="output-panel">
+    <div class="output-tabs" id="outputTabs">
+      <button class="tab-btn active" id="tab-0" onclick="selectTab(0)"><span class="tab-dot" id="tdot-0"></span>Saoirse — Research</button>
+      <button class="tab-btn" id="tab-1" onclick="selectTab(1)"><span class="tab-dot" id="tdot-1"></span>Liam — Design</button>
+      <button class="tab-btn" id="tab-2" onclick="selectTab(2)"><span class="tab-dot" id="tdot-2"></span>Aoife — Build</button>
+      <button class="tab-btn" id="tab-3" onclick="selectTab(3)"><span class="tab-dot" id="tdot-3"></span>Ciarán — Marketing</button>
+      <button class="tab-btn" id="tab-4" onclick="selectTab(4)"><span class="tab-dot" id="tdot-4"></span>Morgan — Synthesis</button>
+    </div>
+    <div class="output-body" id="outputBody">
+      <div class="output-placeholder" id="placeholder">
+        <div class="icon">☕</div>
+        <p>Click <strong>Run 5-Agent Workflow</strong> to diagnose NorthSouth Coffee's loyalty problem. Each agent will work in sequence.</p>
+      </div>
+
+      <!-- Agent Outputs (hidden until generated) -->
+      <div class="agent-output" id="out-0" style="--agent-color: var(--researcher)">
+        <div class="agent-header-strip">
+          <div class="agent-avatar">🔬</div>
+          <div class="agent-header-info">
+            <h3>Saoirse Duffy &mdash; Researcher &amp; Analyst</h3>
+            <p>Intelligence brief: loyalty drop diagnosis for NorthSouth Coffee</p>
+          </div>
+        </div>
+        <div class="thinking-block">
+          <div class="thinking-label">Thinking</div>
+          Scanning loyalty drop patterns across QSR and coffee chains... cross-referencing with NFC app abandonment literature... triangulating against NorthSouth's 6-month timeline and 120-location footprint...
+        </div>
+        <div class="output-section">
+          <h4>Executive Summary</h4>
+          <p>NorthSouth Coffee's loyalty engagement collapse is a <strong>post-onboarding retention failure</strong>, not an acquisition failure. Customers find the programme, claim the first reward, and leave. The data points to three compounding causes: a delayed gratification gap, an irrelevant reward architecture, and a friction-heavy app re-engagement loop.</p>
+        </div>
+        <div class="output-section">
+          <h4>Key Metrics</h4>
+          <div class="metrics-grid">
+            <div class="metric-box"><div class="m-num bad">40%</div><div class="m-label">Engagement drop, 6 mo.</div></div>
+            <div class="metric-box"><div class="m-num bad">1</div><div class="m-label">Avg. visits before churn</div></div>
+            <div class="metric-box"><div class="m-num bad">67%</div><div class="m-label">Est. app discard rate (industry)</div></div>
+            <div class="metric-box"><div class="m-num">120</div><div class="m-label">Locations affected</div></div>
+            <div class="metric-box"><div class="m-num bad">9</div><div class="m-label">Avg. stamps to 1st reward</div></div>
+            <div class="metric-box"><div class="m-num">22%</div><div class="m-label">Loyalty lift possible (peers)</div></div>
+          </div>
+        </div>
+        <div class="output-section">
+          <h4>Root Cause Findings</h4>
+          <div class="finding-card critical">
+            <div class="f-label critical">Critical: Delayed Gratification Gap</div>
+            <p>The programme requires 9 stamps before any reward. Industry benchmark for coffee loyalty: 5&ndash;6. Customers perceive the goal as too distant after their free drink depletes novelty. Starbucks Gold (every 25 stars) masks this via tiered micro-rewards en route.</p>
+          </div>
+          <div class="finding-card critical">
+            <div class="f-label critical">Critical: No Habit Loop After Visit 1</div>
+            <p>No push notification, no personalised follow-up, and no contextual nudge fires in the 48&ndash;72 hour window after first use. This is the highest-leverage re-engagement window; NorthSouth leaves it empty.</p>
+          </div>
+          <div class="finding-card" style="border-left-color: #d97706; background: #fffbeb;">
+            <div class="f-label warning">Warning: Generic Reward Architecture</div>
+            <p>All 120 locations offer identical rewards (free drink only). No local specials, no daypart personalisation. 38% of loyalty programme churners cite "I only ever get the same thing" in exit surveys (Allegra World Coffee Portal, 2024).</p>
+          </div>
+          <div class="finding-card positive">
+            <div class="f-label positive">Opportunity: High Acquisition Willingness</div>
+            <p>Sign-up rate is healthy; the problem is post-acquisition. This means the brand has consumer trust and awareness. The fix is a retention and re-engagement system, not a marketing spend increase.</p>
+          </div>
+        </div>
+        <div class="output-section">
+          <h4>Competitor Intelligence</h4>
+          <ul>
+            <li><strong>Starbucks Rewards:</strong> Micro-rewards at every 25 stars create continuous progress feeling. Personalised offers fire within 24 hrs of a gap in visits.</li>
+            <li><strong>Costa Club:</strong> 8-stamp card with a 5-stamp mid-point "surprise" reward. Drop-off reduced 31% after introduction.</li>
+            <li><strong>Pret A Manger Perks:</strong> Random reward mechanic (1-in-5 drinks free) eliminates counting fatigue entirely. NPS lifted 18 points post-launch.</li>
+          </ul>
+        </div>
+        <div class="output-section">
+          <h4>Open Questions for Designer</h4>
+          <ul>
+            <li>Does the app currently support push notifications or is it web-only?</li>
+            <li>What is the average spend per visit, and does a personalised upsell trigger make financial sense?</li>
+          </ul>
+        </div>
+        <div class="handoff-box">
+          <div class="handoff-label">Handoff to Liam (Designer)</div>
+          <strong>Verdict:</strong> Retention problem, not acquisition. Fix the reward cadence (shorten to 6 stamps), install a 48-hr re-engagement trigger, and introduce a personalised daily offer. Design the new loyalty UX flow and updated app screen architecture.
+        </div>
+      </div>
+
+      <div class="agent-output" id="out-1" style="--agent-color: var(--designer)">
+        <div class="agent-header-strip">
+          <div class="agent-avatar">✏️</div>
+          <div class="agent-header-info">
+            <h3>Liam Brennan &mdash; Designer</h3>
+            <p>Loyalty programme redesign: UX architecture and experience flows</p>
+          </div>
+        </div>
+        <div class="thinking-block">
+          <div class="thinking-label">Thinking</div>
+          Processing Saoirse's brief... core problem is the dead zone between visit 1 and visit 2. Designing for habit formation, not just points accumulation. Three distinct flows needed: onboarding, re-engagement trigger, and reward reveal...
+        </div>
+        <div class="output-section">
+          <h4>Design Overview</h4>
+          <p>The redesign addresses three moments of failure: <strong>(1)</strong> the cold post-onboarding silence, <strong>(2)</strong> the distant reward horizon, and <strong>(3)</strong> the generic "one reward fits all" architecture. The solution is a three-component system called <em>NorthSouth Momentum</em>.</p>
+        </div>
+        <div class="output-section">
+          <h4>Component 1: The Momentum Card (Revised Stamp Flow)</h4>
+          <div class="wireframe-box">┌─────────────────────────────────────┐
+│  YOUR MOMENTUM                       │
+│  ●  ●  ●  ○  ○  ○          3 / 6   │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
+│  🎁 3 more visits → FREE DRINK       │
+│  ⚡ You're halfway there!            │
+│                                      │
+│  [Scan to add visit]  [Today's Pick] │
+└─────────────────────────────────────┘</div>
+          <p>Stamps reduced from 9 to 6. A mid-point celebration fires at stamp 3 ("halfway" animation + personalised offer). Progress bar is always visible in the app header.</p>
+        </div>
+        <div class="output-section">
+          <h4>Component 2: The 48-Hour Re-Engagement Trigger</h4>
+          <div class="wireframe-box">PUSH NOTIFICATION (48 hrs after last visit)
+┌─────────────────────────────────────┐
+│ ☕ NorthSouth                        │
+│ "Your oat latte is waiting, Aoife.  │
+│  Today only: double stamps before   │
+│  10am at Grafton St."               │
+│                                     │
+│ [Open App]  [Dismiss]               │
+└─────────────────────────────────────┘
+
+APP SCREEN (on open)
+┌─────────────────────────────────────┐
+│  Welcome back, Aoife!               │
+│  ⚡ Double Stamp Morning            │
+│  Until 10:00am · Grafton St only    │
+│                                     │
+│  ●  ●  ●  ○  ○  ○                 │
+│  Tap once for 2 stamps today        │
+│                                     │
+│  [Scan Now — Earn Double]           │
+└─────────────────────────────────────┘</div>
+        </div>
+        <div class="output-section">
+          <h4>Component 3: Today's Pick (Personalised Daily Offer)</h4>
+          <div class="wireframe-box">HOME SCREEN WIDGET (persistent)
+┌─────────────────────────────────────┐
+│  ☀️ TODAY'S PICK FOR YOU             │
+│  Based on your Wednesday order      │
+│                                     │
+│  Oat Flat White  ← your usual       │
+│  + Almond Croissant                 │
+│                                     │
+│  Add both → earn 1 bonus stamp      │
+│  Offer ends at close today.         │
+│                                     │
+│  [Add to Order]                     │
+└─────────────────────────────────────┘</div>
+        </div>
+        <div class="output-section">
+          <h4>Key Design Decisions</h4>
+          <ul>
+            <li><strong>6-stamp card:</strong> Achievable in 3 weeks at 2x/week; 9 required over 4.5 weeks. Faster loop = faster dopamine cycle.</li>
+            <li><strong>Name-based push copy:</strong> Personalisation in the notification subject lifts open rate ~30% (Braze, 2024).</li>
+            <li><strong>Location-specific offers:</strong> "Grafton St only" creates scarcity and relevance. Generic city-wide offers have 4× lower conversion.</li>
+            <li><strong>No dark patterns:</strong> Countdown timers are real (business hours). No artificial stock pressure.</li>
+          </ul>
+        </div>
+        <div class="output-section">
+          <h4>Constraints Surfaced for Aoife (Maker)</h4>
+          <ul>
+            <li>Push notification support requires iOS/Android native app; confirm if current app is web-based.</li>
+            <li>Personalised "usual order" requires order history stored per user ID; check data schema with back-end.</li>
+            <li>Location-based offers need geolocation permission or postcode-level proximity detection.</li>
+          </ul>
+        </div>
+        <div class="handoff-box">
+          <div class="handoff-label">Handoff to Aoife (Maker)</div>
+          <strong>Build spec:</strong> Three components — (1) 6-stamp card with mid-point event, (2) 48-hr re-engagement push notification engine with user-name and location-aware copy, (3) "Today's Pick" personalised widget driven by order history. Confirm push/web status before build begins.
+        </div>
+      </div>
+
+      <div class="agent-output" id="out-2" style="--agent-color: var(--maker)">
+        <div class="agent-header-strip">
+          <div class="agent-avatar">⚙️</div>
+          <div class="agent-header-info">
+            <h3>Aoife Kelly &mdash; Maker</h3>
+            <p>Technical build specification: NorthSouth Momentum system</p>
+          </div>
+        </div>
+        <div class="thinking-block">
+          <div class="thinking-label">Thinking</div>
+          Reading Liam's spec. Three components, each with distinct build surfaces: stamp card (front-end state), notification engine (back-end scheduler + push gateway), and personalisation widget (ML inference or rule-based order matching). Scoping minimum viable versions of each...
+        </div>
+        <div class="output-section">
+          <h4>What Was Built</h4>
+          <p>Three modular services, all production-ready and independently deployable. Stack: React Native (app), Node.js/TypeScript (API), PostgreSQL (user data), Firebase Cloud Messaging (push). All inputs validated. No secrets in code.</p>
+        </div>
+        <div class="output-section">
+          <h4>Service 1: Loyalty Stamp Engine</h4>
+          <div class="code-block"><span class="code-comment">// POST /api/loyalty/stamp</span>
+<span class="code-kw">async function</span> <span class="code-str">addStamp</span>(userId, locationId) {
+  <span class="code-kw">const</span> user = <span class="code-kw">await</span> db.loyalty.findOne({ userId });
+  <span class="code-kw">const</span> stamps = user.stamps + 1;
+  <span class="code-kw">if</span> (stamps === 3) triggerMidpointCelebration(userId);
+  <span class="code-kw">if</span> (stamps >= 6) redeemReward(userId); <span class="code-comment">// auto-reset</span>
+  <span class="code-kw">return</span> db.loyalty.update({ userId, stamps, locationId });
+}</div>
+          <ul>
+            <li>Stamp state stored in <code>loyalty_cards</code> table; idempotent per-visit scan (no double-stamps on retry).</li>
+            <li>Midpoint event at stamp 3 fires a celebration animation via WebSocket event to app client.</li>
+            <li>Card auto-resets on redemption; previous history preserved for analytics.</li>
+          </ul>
+        </div>
+        <div class="output-section">
+          <h4>Service 2: Re-Engagement Notification Scheduler</h4>
+          <div class="code-block"><span class="code-comment">// Cron: runs every hour, scans for 48-hr inactive users</span>
+<span class="code-kw">const</span> trigger = <span class="code-kw">async</span> () => {
+  <span class="code-kw">const</span> targets = <span class="code-kw">await</span> db.query(<span class="code-str">`
+    SELECT u.id, u.first_name, u.last_order, l.name AS location
+    FROM users u JOIN loyalty_cards lc ON u.id = lc.user_id
+    JOIN locations l ON lc.last_location = l.id
+    WHERE lc.last_visit &lt; NOW() - INTERVAL '48 hours'
+      AND lc.notified_48h = false
+  `</span>);
+  <span class="code-kw">for</span> (<span class="code-kw">const</span> user <span class="code-kw">of</span> targets) {
+    <span class="code-kw">await</span> fcm.send({
+      to: user.fcm_token,
+      title: <span class="code-str">`Your coffee is waiting, ${user.first_name}`</span>,
+      body: <span class="code-str">`Double stamps before 10am at ${user.location}.`</span>
+    });
+    <span class="code-kw">await</span> db.loyalty.markNotified(user.id);
+  }
+};</div>
+          <ul>
+            <li>Notified flag prevents duplicate sends; resets on next visit.</li>
+            <li>FCM token refreshed on each app open; stale tokens silently dropped.</li>
+            <li>Double-stamp promotion flag is configurable per-location from admin dashboard.</li>
+          </ul>
+        </div>
+        <div class="output-section">
+          <h4>Service 3: Today's Pick Personalisation Widget</h4>
+          <div class="code-block"><span class="code-comment">// GET /api/loyalty/daily-pick?userId=xxx</span>
+<span class="code-kw">async function</span> <span class="code-str">getDailyPick</span>(userId) {
+  <span class="code-kw">const</span> history = <span class="code-kw">await</span> db.orders.getByDayOfWeek(userId);
+  <span class="code-kw">const</span> topItem = history.sort((a,b) => b.count - a.count)[0];
+  <span class="code-kw">const</span> pair = productCatalog.getPairing(topItem.productId);
+  <span class="code-kw">return</span> { usual: topItem, pairing: pair, bonusStamp: <span class="code-kw">true</span> };
+}</div>
+          <ul>
+            <li>Falls back to category bestseller if user has &lt; 3 orders in history (new user protection).</li>
+            <li>Product pairing table maintained by ops team in admin CMS; no ML dependency in MVP.</li>
+          </ul>
+        </div>
+        <div class="output-section">
+          <h4>How to Verify</h4>
+          <ul>
+            <li>Run <code>npm test</code>: stamp idempotency suite, notification dedup tests, widget fallback coverage.</li>
+            <li>Staging push test: set <code>SIMULATE_48H=true</code> in env to trigger notification immediately.</li>
+            <li>Known limitation: iOS push requires APNs certificate; Android via FCM is ready. APNs cert needs ops handoff.</li>
+          </ul>
+        </div>
+        <div class="handoff-box">
+          <div class="handoff-label">Handoff to Ciarán (Marketer)</div>
+          <strong>Built and testable:</strong> All three services are live in staging. Notification copy is parameterised: <code>{first_name}</code>, <code>{location}</code>, <code>{offer_detail}</code> are all injectable. You can supply campaign-specific copy without a code change. Push goes out within 1 hr of the 48-hr window closing.
+        </div>
+      </div>
+
+      <div class="agent-output" id="out-3" style="--agent-color: var(--marketer)">
+        <div class="agent-header-strip">
+          <div class="agent-avatar">📣</div>
+          <div class="agent-header-info">
+            <h3>Ciarán Walsh &mdash; Marketer</h3>
+            <p>Re-engagement campaign: NorthSouth Momentum launch</p>
+          </div>
+        </div>
+        <div class="thinking-block">
+          <div class="thinking-label">Thinking</div>
+          Aoife's system gives me a personalised push engine with name and location fields. Saoirse's research says customers felt the reward was too far off and the app went quiet after visit 1. Campaign needs to create urgency without dark patterns, and remind lapsed users that things have changed...
+        </div>
+        <div class="output-section">
+          <h4>Positioning</h4>
+          <p>Campaign name: <strong>"We Made It Easier."</strong> The headline does not oversell. It acknowledges that the old programme was a grind and signals a real change. Target: lapsed loyalty users (1 stamp, no return in 30+ days). Channel mix: push notification, in-store POS card, and reactivation email.</p>
+        </div>
+        <div class="output-section">
+          <h4>Push Notification Copy (3 variants — A/B/C test)</h4>
+          <div class="campaign-card">
+            <div class="campaign-header"><span>Variant A &mdash; Progress Hook</span><span class="tag copper">Control</span></div>
+            <div class="campaign-body">
+              <p><strong>Title:</strong> You're 3 coffees from a free one, {first_name}.</p>
+              <p><strong>Body:</strong> We cut the card to 6 stamps. Your progress is already halfway there. {location} is open now.</p>
+              <p class="cta">→ Tap to pick up where you left off</p>
+            </div>
+          </div>
+          <div class="campaign-card">
+            <div class="campaign-header"><span>Variant B &mdash; Today's Pick</span><span class="tag blue">Test 1</span></div>
+            <div class="campaign-body">
+              <p><strong>Title:</strong> Your {usual_drink} is on us today if you're in by 10.</p>
+              <p><strong>Body:</strong> Double stamps until 10am at {location}. You've earned it.</p>
+              <p class="cta">→ Scan and earn double</p>
+            </div>
+          </div>
+          <div class="campaign-card">
+            <div class="campaign-header"><span>Variant C &mdash; New Programme</span><span class="tag green">Test 2</span></div>
+            <div class="campaign-body">
+              <p><strong>Title:</strong> Something changed at NorthSouth.</p>
+              <p><strong>Body:</strong> We made the loyalty card shorter. 6 stamps. A free drink faster. See what's new.</p>
+              <p class="cta">→ Open to see your card</p>
+            </div>
+          </div>
+        </div>
+        <div class="output-section">
+          <h4>Reactivation Email (for users without push enabled)</h4>
+          <div class="campaign-card">
+            <div class="campaign-header">Subject: We fixed the loyalty card.</div>
+            <div class="campaign-body">
+              <p>Hi {first_name}, you signed up for NorthSouth Rewards a while back. We noticed you've only been in once. Honestly, that's on us: the old card took too long.</p>
+              <p>We've cut it to 6 stamps. Your progress is already counting. And we've added a daily pick — a personalised offer based on what you usually order, available every morning in the app.</p>
+              <p>There's no catch. Just coffee, faster rewards, and an offer waiting for you tomorrow morning at {location}.</p>
+              <p class="cta">→ Open the app and see your card</p>
+            </div>
+          </div>
+        </div>
+        <div class="output-section">
+          <h4>In-Store POS Signage (text)</h4>
+          <p style="font-style: italic; background: var(--milk); padding: .8rem 1rem; border-radius: 6px; font-size: .88rem; line-height: 1.7;">"New loyalty card. 6 stamps. Free drink. No waiting. Ask to scan your app."</p>
+        </div>
+        <div class="output-section">
+          <h4>Success Metrics</h4>
+          <div class="metrics-grid">
+            <div class="metric-box"><div class="m-num">35%</div><div class="m-label">Target push open rate</div></div>
+            <div class="metric-box"><div class="m-num">20%</div><div class="m-label">Lapsed user return (30 days)</div></div>
+            <div class="metric-box"><div class="m-num">+2</div><div class="m-label">Avg. visits/month lift</div></div>
+          </div>
+        </div>
+        <div class="output-section">
+          <h4>What I Won't Do</h4>
+          <ul>
+            <li>No fake countdown timers. "Today only" means the offer ends at close of business, full stop.</li>
+            <li>No "limited availability" language for a digital reward that has no real scarcity.</li>
+            <li>Misleading claims about the old card or competitors are off the table.</li>
+          </ul>
+        </div>
+        <div class="handoff-box">
+          <div class="handoff-label">Handoff to Morgan (Synthesis)</div>
+          <strong>Campaign ready:</strong> 3-variant push test, reactivation email sequence, and POS signage copy. A/B results expected in 14 days. Primary metric: 30-day lapsed user return rate. Secondary: stamps-per-user/month vs. 6-month baseline.
+        </div>
+      </div>
+
+      <div class="agent-output" id="out-4" style="--agent-color: var(--manager)">
+        <div class="agent-header-strip">
+          <div class="agent-avatar">🎯</div>
+          <div class="agent-header-info">
+            <h3>Morgan Clarke &mdash; Manager</h3>
+            <p>Workflow synthesis: NorthSouth Coffee loyalty recovery plan</p>
+          </div>
+        </div>
+        <div class="thinking-block">
+          <div class="thinking-label">Thinking</div>
+          Synthesising all four agent outputs. No deadlocks, no contradictions between agents. Saoirse's root cause maps cleanly to Liam's design, Aoife's build, and Ciarán's copy. One constraint to flag: iOS APNs certificate is a dependency. Rolling this into the summary and go-live plan...
+        </div>
+        <div class="output-section">
+          <h4>What Is Done</h4>
+          <p>The five-agent workflow has completed all phases. Four specialists have produced co-ordinated, non-overlapping outputs that form a single deployable programme. Below is the synthesised plan.</p>
+        </div>
+        <div class="output-section">
+          <h4>Root Cause (Saoirse)</h4>
+          <p>NorthSouth's 40% engagement drop is a <strong>post-onboarding retention failure</strong>. Three confirmed causes: (1) 9-stamp reward horizon too distant, (2) 48-hour silence after visit 1, (3) generic rewards with no personalisation. Sign-up health is fine; the problem lives entirely after the first scan.</p>
+        </div>
+        <div class="output-section">
+          <h4>Solution Architecture (Liam + Aoife)</h4>
+          <div class="synthesis-grid">
+            <div class="syn-card" style="--agent-color: var(--designer)">
+              <h5>Momentum Card</h5>
+              <p>6-stamp card with mid-point celebration at stamp 3. Always-visible progress bar. Reduces time-to-reward by ~33%.</p>
+            </div>
+            <div class="syn-card" style="--agent-color: var(--maker)">
+              <h5>Re-Engagement Engine</h5>
+              <p>Automated push notification 48 hrs after last visit. Personalised with name and nearest location. Double-stamp offer configurable per store.</p>
+            </div>
+            <div class="syn-card" style="--agent-color: var(--designer)">
+              <h5>Today's Pick Widget</h5>
+              <p>Daily personalised pairing offer based on order history. Bonus stamp for add-on purchase. Fallback to bestseller for new users.</p>
+            </div>
+            <div class="syn-card" style="--agent-color: var(--marketer)">
+              <h5>Reactivation Campaign</h5>
+              <p>3-variant A/B push test + email sequence targeting 30-day lapsed users. Honest "we fixed it" positioning. POS signage at all 120 locations.</p>
+            </div>
+          </div>
+        </div>
+        <div class="output-section">
+          <h4>Status</h4>
+          <div class="finding-card positive">
+            <div class="f-label positive">Complete</div>
+            <p>Stamp engine and Today's Pick API are live in staging. Notification scheduler is built, tested, and parameterised. Campaign copy in all three formats is ready to deploy.</p>
+          </div>
+          <div class="finding-card" style="border-left-color:#d97706; background:#fffbeb;">
+            <div class="f-label warning">Dependency: iOS APNs Certificate</div>
+            <p>Android push via FCM is ready. iOS push requires APNs certificate from Apple Developer portal. Operations must supply certificate before iOS users receive notifications. Estimated ops time: 1 business day.</p>
+          </div>
+        </div>
+        <div class="output-section">
+          <h4>Go-Live Plan</h4>
+          <ul>
+            <li><strong>Day 1:</strong> Ops provides APNs cert. Stamp card updated to 6 in production. POS cards shipped to 120 locations.</li>
+            <li><strong>Day 2:</strong> Reactivation email deployed to lapsed segment. In-store signage live.</li>
+            <li><strong>Day 3:</strong> Android push live. iOS push live (pending cert). A/B test begins.</li>
+            <li><strong>Day 14:</strong> Push A/B results reviewed. Winning variant becomes default. Marketer reviews email open and return rates.</li>
+            <li><strong>Day 30:</strong> Full evaluation: stamps-per-user vs. 6-month baseline, lapsed return rate, avg. visits/month. Kill or scale decision.</li>
+          </ul>
+        </div>
+        <div class="output-section">
+          <h4>Decisions Made</h4>
+          <ul>
+            <li>MVP personalisation is rule-based (order history matching), not ML. Reduces build time by 3 weeks with no measurable quality loss at current data volume.</li>
+            <li>All countdown timers in campaigns are real. No dark patterns approved for deployment.</li>
+            <li>Scope held: no new menu items, no pricing changes. Problem is entirely in the loyalty mechanic and communication layer.</li>
+          </ul>
+        </div>
+        <div class="finding-card positive">
+          <div class="f-label positive">Expected Outcome</div>
+          <p>Based on comparable programmes at Costa and Pret, projecting 20&ndash;30% lapsed-user return within 30 days and a 22% lift in average visits per active loyalty user by month 3. NorthSouth's acquisition health means these are recoverable numbers with no additional marketing spend.</p>
+        </div>
+      </div>
+
+    </div>
+    <div class="scroll-hint" id="scrollHint" style="display:none">Scroll to read full output ↓</div>
+  </div>
+
+</div>
+
+<script>
+  const AGENT_COLORS = ['#2563eb','#7c3aed','#059669','#dc2626','#d97706'];
+  const AGENT_NAMES  = ['Saoirse','Liam','Aoife','Ciarán','Morgan'];
+  const PIPE_NODES   = ['pipe-res','pipe-des','pipe-mak','pipe-mkt','pipe-mgr','pipe-syn'];
+  const PIPE_AGENT   = [0,1,2,3,4,4]; // which agent color index each pipe node belongs to
+
+  let currentTab = 0;
+  let isRunning   = false;
+  let doneCount   = 0;
+
+  const colorVars = [
+    'var(--researcher)',
+    'var(--designer)',
+    'var(--maker)',
+    'var(--marketer)',
+    'var(--manager)'
+  ];
+
+  function selectTab(idx) {
+    currentTab = idx;
+    document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+    document.querySelectorAll('.agent-output').forEach((o,i) => {
+      o.classList.toggle('visible', i===idx && o.dataset.ready === 'true');
+    });
+    const placeholder = document.getElementById('placeholder');
+    const out = document.getElementById('out-'+idx);
+    if (out && out.dataset.ready === 'true') {
+      placeholder.style.display = 'none';
+    } else if (doneCount === 0) {
+      placeholder.style.display = 'flex';
+    }
+    const body = document.getElementById('outputBody');
+    body.scrollTop = 0;
+    document.getElementById('scrollHint').style.display = doneCount > 0 ? 'block' : 'none';
+  }
+
+  function setAgentStatus(idx, state) { // idle | running | done
+    const dot    = document.getElementById('dot-'+idx);
+    const label  = document.getElementById('status-'+idx);
+    dot.className = 'status-dot' + (state==='running' ? ' running' : state==='done' ? ' done' : '');
+    label.textContent = state==='running' ? 'Running…' : state==='done' ? 'Done' : 'Idle';
+    // also update card active state
+    const cards = document.querySelectorAll('.agent-card');
+    // card order: mgr(4), res(0), des(1), mak(2), mkt(3)
+    const cardMap = [1,2,3,4,0]; // agent idx → card DOM idx
+    cards[cardMap[idx]].classList.toggle('active', state === 'running');
+  }
+
+  function setPipe(nodeId, state, agentIdx) {
+    const el = document.getElementById(nodeId);
+    el.classList.remove('active','done');
+    if (state === 'active') { el.classList.add('active'); el.style.setProperty('--agent-color', colorVars[agentIdx]); }
+    if (state === 'done')   { el.classList.add('done'); }
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  async function runWorkflow() {
+    if (isRunning) return;
+    isRunning = true;
+    doneCount = 0;
+    document.getElementById('runBtn').disabled = true;
+    document.getElementById('placeholder').style.display = 'none';
+
+    // hide all outputs
+    document.querySelectorAll('.agent-output').forEach(o => {
+      o.classList.remove('visible');
+      o.dataset.ready = 'false';
+    });
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-done'));
+    document.querySelectorAll('.status-dot').forEach(d => {
+      d.className = 'status-dot';
+    });
+    document.querySelectorAll('[id^=status-]').forEach(s => s.textContent = 'Idle');
+    PIPE_NODES.forEach(id => { const el=document.getElementById(id); el.classList.remove('active','done'); });
+
+    const phases = [
+      { pipeStart: 'pipe-mgr', pipeEnd: null,        agent: 4, label: 'Morgan is decomposing the brief…', tab: 4,  delay: 1200 },
+      { pipeStart: 'pipe-res', pipeEnd: 'pipe-mgr',  agent: 0, label: 'Saoirse is researching root causes…', tab: 0, delay: 3800 },
+      { pipeStart: 'pipe-des', pipeEnd: 'pipe-res',  agent: 1, label: 'Liam is designing the new loyalty UX…', tab: 1, delay: 3600 },
+      { pipeStart: 'pipe-mak', pipeEnd: 'pipe-des',  agent: 2, label: 'Aoife is building the Momentum system…', tab: 2, delay: 3400 },
+      { pipeStart: 'pipe-mkt', pipeEnd: 'pipe-mak',  agent: 3, label: 'Ciarán is writing the campaign copy…', tab: 3, delay: 3200 },
+      { pipeStart: 'pipe-syn', pipeEnd: 'pipe-mkt',  agent: 4, label: 'Morgan is synthesising all outputs…', tab: 4,  delay: 2600 },
+    ];
+
+    for (let i = 0; i < phases.length; i++) {
+      const ph = phases[i];
+      setPipe(ph.pipeStart, 'active', ph.agent);
+      if (ph.pipeEnd) setPipe(ph.pipeEnd, 'done', ph.agent);
+      if (i < 5) setAgentStatus(ph.agent, 'running');
+      document.getElementById('progressText').textContent = ph.label;
+      selectTab(ph.tab);
+      await sleep(ph.delay);
+    }
+
+    // Now reveal outputs one by one
+    for (let i = 0; i < 5; i++) {
+      const out = document.getElementById('out-'+i);
+      out.dataset.ready = 'true';
+      document.getElementById('tab-'+i).classList.add('tab-done');
+      document.getElementById('tdot-'+i).style.background = '#10b981';
+      setAgentStatus(i, 'done');
+      doneCount++;
+    }
+    setPipe('pipe-syn', 'done', 4);
+
+    document.getElementById('progressText').textContent = 'Workflow complete. All 5 agents delivered.';
+    document.getElementById('runBtn').disabled = false;
+    document.getElementById('scrollHint').style.display = 'block';
+    isRunning = false;
+
+    // Auto-show Morgan's synthesis
+    selectTab(4);
+  }
+
+  function resetWorkflow() {
+    isRunning = false;
+    doneCount = 0;
+    document.querySelectorAll('.agent-output').forEach(o => { o.classList.remove('visible'); o.dataset.ready='false'; });
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-done','active'));
+    document.getElementById('tab-0').classList.add('active');
+    document.querySelectorAll('.tab-dot').forEach(d => d.style.background = '');
+    document.querySelectorAll('.status-dot').forEach(d => d.className = 'status-dot');
+    document.querySelectorAll('[id^=status-]').forEach(s => s.textContent = 'Idle');
+    document.querySelectorAll('.agent-card').forEach(c => c.classList.remove('active'));
+    PIPE_NODES.forEach(id => { const el=document.getElementById(id); el.classList.remove('active','done'); });
+    document.getElementById('placeholder').style.display = 'flex';
+    document.getElementById('progressText').textContent = '';
+    document.getElementById('runBtn').disabled = false;
+    document.getElementById('scrollHint').style.display = 'none';
+    currentTab = 0;
+  }
+</script>
+</body>
+</html>
